@@ -15,7 +15,7 @@ export const TYPES = { MCQ: "Single correct (MCQ)", MSQ: "Multiple correct (MSQ)
 export function QuestionBody({ q, mode, error }: { q: QuestionView; mode: Mode; error?: string }) {
   const opened = !!(q.answer || q.solution);
   const earned = q.solved || opened;
-  const worth = earned ? q.stars : q.hint_viewed ? 2 : 3;
+  const worth = earned ? q.stars : q.answers_viewed ? 1 : q.hint_viewed ? 2 : 3;
   const waiting = q.wait_ms > 0;
   const help = (
     <>

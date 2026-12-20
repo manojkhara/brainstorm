@@ -26,7 +26,7 @@ export type QuestionView = {
   week: number | null; topics: string[]; shared: string | null; options: Option[];
   paper: { id: string; title: string }; course: { code: string; slug: string };
   attempts: number; last_attempt: { answer: Answer; correct: boolean } | null;
-  solved: boolean; stars: number; hint_viewed: boolean; wait_ms: number; can_reveal: boolean;
+  solved: boolean; stars: number; hint_viewed: boolean; answers_viewed: boolean; wait_ms: number; can_reveal: boolean;
   hints?: string[]; answer?: { verified: Answer | null; original: Answer | null; reason: string | null };
   solution?: string | null;
 };

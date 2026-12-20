@@ -14,7 +14,7 @@ afterAll(() => db?.close());
 const test = (name: string, fn: (s: Session) => Promise<void>) => it(name, () => isolated(db, fn));
 
 type View = {
-  stars: number; solved: boolean; wait_ms: number; can_reveal: boolean; attempts: number;
+  stars: number; solved: boolean; wait_ms: number; can_reveal: boolean; attempts: number; answers_viewed: boolean;
   hints?: string[]; answer?: { verified: unknown; original: unknown; reason: string | null }; solution?: string;
 };
 const view = async (s: Session, q = MCQ) =>
@@ -384,26 +384,38 @@ describe("answer mode", () => {
     expect(await s.error("select open_paper_answers($1)", [PAPER])).toMatch(/not available/);
   });
 
-  test("opening shows every answer, no hints or solutions, and leaves at most one star", async (s) => {
+  const answers = async (s: Session) =>
+    (await s.rows<{ v: Record<string, { verified: unknown }> }>("select get_paper_answers($1) v", [PAPER]))[0]!.v;
+
+  test("viewing answers keeps Practice whole and limits unsolved questions to one star", async (s) => {
     await student(s);
     expect(await submit(s, ["B"])).toBe(true);
     await release(s);
     await student(s);
+    expect(await answers(s)).toEqual({});
     await open(s);
-    const mcq = await view(s);
-    expect(mcq.stars).toBe(3);
-    expect(mcq.answer).toBeTruthy();
-    expect(mcq.hints).toBeUndefined();
-    expect(mcq.solution).toBeUndefined();
+    const keys = await answers(s);
+    expect(Object.keys(keys).sort()).toEqual([MCQ, NAT].sort());
+    expect(keys[NAT]!.verified).toBeTruthy();
+    // Practice still hides the answer, and offers hints, the wait and the reveal.
     const nat = await view(s, NAT);
-    expect(nat.answer?.verified).toBeTruthy();
-    expect(nat.stars).toBe(1);
+    expect(nat.answer).toBeUndefined();
+    expect(nat.answers_viewed).toBe(true);
+    expect(nat.stars).toBe(0);
+    expect(await submit(s, { value: 9 }, NAT)).toBe(false);
+    await reveal(s, "answer", NAT);
+    expect((await view(s, NAT)).hints).toBeDefined();
+    expect((await view(s, NAT)).answer).toBeUndefined();
     expect(await submit(s, { value: 2.5 }, NAT)).toBe(true);
     expect((await view(s, NAT)).stars).toBe(1);
+    expect((await view(s)).stars).toBe(3);
     expect(await s.rows("select 1 from question_progress where question_id = $1", [DRAFT])).toHaveLength(0);
     await student(s, BOB);
-    const other = await view(s, NAT);
-    expect(other.answer).toBeUndefined();
-    expect(other.stars).toBe(0);
+    expect(await answers(s)).toEqual({});
+    expect((await view(s, NAT)).answers_viewed).toBe(false);
+    await release(s, false);
+    await student(s);
+    expect(await answers(s)).toEqual({});
   });
+
 });

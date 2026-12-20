@@ -14,7 +14,7 @@ const base: QuestionView = {
   corrected_text: null, issue_note: null, excluded: false, week: null, topics: [], shared: null,
   options: ["A", "B", "C", "D"].map((label) => ({ label, content: `Option ${label}` })),
   paper: { id: "p", title: "P" }, course: { code: "C", slug: "c" }, attempts: 0, last_attempt: null,
-  solved: false, stars: 1, hint_viewed: false, wait_ms: 0, can_reveal: true,
+  solved: false, stars: 1, hint_viewed: false, answers_viewed: true, wait_ms: 0, can_reveal: true,
 };
 const html = (q: Partial<QuestionView>) => renderToStaticMarkup(createElement(AnswerView, { q: { ...base, ...q } }));
 const option = (page: string, label: string) =>

@@ -5,8 +5,9 @@ import { openAnswers } from "@/app/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { AnswerView } from "@/components/AnswerView";
 import { PaperView, QuestionList } from "@/components/PaperView";
-import { getMe } from "@/lib/db";
+import { call, getMe } from "@/lib/db";
 import { findPaper, loadPaper, paperName } from "@/lib/paper";
+import type { QuestionView } from "@/lib/types";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -37,9 +38,12 @@ export default async function AnswersPage({ params }: Props) {
       </div>
     );
 
-  const { all, views } = await loadPaper(course, paper);
-  const opened = views.length > 0 && views.every((q) => q.answer);
-  const capped = views.filter((q) => !q.solved && !q.excluded && !q.answer).length;
+  const [{ all, views }, keys] = await Promise.all([
+    loadPaper(course, paper),
+    call<Record<string, NonNullable<QuestionView["answer"]>>>("get_paper_answers", { p_paper: paper.id }),
+  ]);
+  const opened = views.length > 0 && views.every((q) => keys[q.id]);
+  const capped = views.filter((q) => !q.solved && !q.excluded && !q.answers_viewed).length;
 
   return (
     <PaperView course={course} paper={paper} all={all} views={views} mode="answers"
@@ -55,7 +59,7 @@ export default async function AnswersPage({ params }: Props) {
           views={views}
           render={(q) => (
             <article key={q.id} id={`q${q.number}`} className="question" aria-labelledby={`h-${q.id}`}>
-              <AnswerView q={q} />
+              <AnswerView q={{ ...q, answer: keys[q.id], hints: undefined, solution: undefined }} />
             </article>
           )}
         />
@@ -63,13 +67,13 @@ export default async function AnswersPage({ params }: Props) {
         <section className="gate mt-8 max-w-2xl" aria-labelledby="confirm">
           <h2 id="confirm">Show all the answers?</h2>
           <p className="mt-2">
-            Viewing the answers counts as opening the answer for every question on this paper.
+            You can still practise every question afterwards, with hints and solutions.
             {capped > 0 ? (
               <>
                 {" "}
                 <strong>
                   {capped} {capped === 1 ? "question you have" : "questions you have"} not solved yet will then earn at
-                  most 1 star.
+                  most 1 star, when you solve {capped === 1 ? "it" : "them"} in Practice.
                 </strong>{" "}
                 Stars you already earned stay.
               </>
