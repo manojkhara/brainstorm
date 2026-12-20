@@ -44,7 +44,7 @@ export default async function CoursePage(props: Props) {
               <ul className="card rows mt-2 py-1">
                 {papers.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-3">
-                    <Link href={`/practice?paper=${p.id}`} className="link font-medium">
+                    <Link href={`/papers/${p.id}`} className="link font-medium">
                       {p.exam_name}
                       {papers.filter((x) => x.exam === p.exam).length > 1 && `, Set ${p.set}`}
                     </Link>

@@ -15,6 +15,21 @@
 | 2026-12-20 | A corrected answer key regrades earlier attempts when the question is published again. Students can only gain from it. |
 | 2026-12-20 | The website runs on a private local database until the owner connects Supabase. Connected on 2026-12-21. |
 
+## Whole-paper page and new look (2026-12-21)
+
+A paper opens as one page with every question, the course's papers on the left with progress, and
+live star totals. Checking an answer, a hint or a reveal updates only that question; the database
+still grades, times and decides what is shown. New look: white paper and black ink, a dark band on
+top, lettered option tiles and yellow highlighted hints, in light and dark. The font (Hanken
+Grotesk) is downloaded at build time and served by the site.
+
+Tested on the local database in Chrome: wrong and right answers, hint, the full wait, reveal, stars
+and totals, invalid input, shared-information groups, diagrams. Light and dark at phone width on
+every page; no page is wider than the screen. Not tested on Supabase yet.
+
+Not done yet: search, hints shown one at a time, and loading a paper with one database call
+instead of one per question.
+
 ## Supabase connected (2026-12-21)
 
 The seven migrations are applied to `brainstorm-dev`. The website runs on Supabase from this

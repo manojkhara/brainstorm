@@ -128,10 +128,16 @@ export default async function Practice({ searchParams }: { searchParams: Promise
               {questions.length} {questions.length === 1 ? "question" : "questions"}
             </p>
           </div>
-          {first && (
-            <Link href={`/questions/${first.id}${query}`} className="button">
-              {questions.some((q) => q.status !== "new") ? "Continue" : "Start"}
+          {paper ? (
+            <Link href={`/papers/${paper.id}`} className="button">
+              Open the whole paper
             </Link>
+          ) : (
+            first && (
+              <Link href={`/questions/${first.id}${query}`} className="button">
+                {questions.some((q) => q.status !== "new") ? "Continue" : "Start"}
+              </Link>
+            )
           )}
         </div>
         {questions.length === 0 && (

@@ -1,41 +1,50 @@
 @import "tailwindcss";
 
+/* Look: a printed question paper. White paper and black ink, grey planes, a dark band on top,
+   and a yellow highlighter used only for hints. Light and dark follow the system setting. */
 :root {
   color-scheme: light dark;
-  --background: #f7f8fa;
+  --background: #ffffff;
   --surface: #ffffff;
-  --foreground: #1b2130;
-  --muted: #566074;
-  --border: #d8dde6;
-  --accent: #2a4b9b;
+  --soft: #f2f2ef;
+  --foreground: #121211;
+  --muted: #5c5c57;
+  --border: #d9d9d4;
+  --accent: #121211;
   --on-accent: #ffffff;
-  --accent-soft: #e9eef9;
-  --star: #a86400;
-  --good: #17693f;
-  --good-soft: #e6f4ec;
-  --bad: #ab2430;
-  --bad-soft: #fbeaeb;
-  --warn: #835200;
-  --warn-soft: #fcf2dd;
+  --accent-soft: #ececE8;
+  --band: #121211;
+  --on-band: #f4f4f0;
+  --highlight: #ffe600;
+  --on-highlight: #121211;
+  --star: #121211;
+  --good: #17703f;
+  --good-soft: #e6f3eb;
+  --bad: #b42318;
+  --bad-soft: #fbecea;
+  --warn: #7a4f00;
+  --warn-soft: #fbf3dc;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #11151d;
-    --surface: #191f2a;
-    --foreground: #e6e9f0;
-    --muted: #a2abbd;
-    --border: #313a4a;
-    --accent: #9db7f5;
-    --on-accent: #10182b;
-    --accent-soft: #222d47;
-    --star: #f0b54a;
-    --good: #7fd3a3;
-    --good-soft: #173427;
-    --bad: #f5a0a7;
-    --bad-soft: #3d1e24;
-    --warn: #ecc274;
-    --warn-soft: #382c15;
+    --background: #1a1a19;
+    --surface: #1f1f1e;
+    --soft: #262624;
+    --foreground: #ececE8;
+    --muted: #a8a8a2;
+    --border: #3b3b38;
+    --accent: #ececE8;
+    --on-accent: #121211;
+    --accent-soft: #2e2e2c;
+    --band: #0d0d0c;
+    --star: #ececE8;
+    --good: #66d19c;
+    --good-soft: #15301f;
+    --bad: #ff8f80;
+    --bad-soft: #3a1c19;
+    --warn: #f0c46a;
+    --warn-soft: #352a12;
   }
 }
 
@@ -49,36 +58,36 @@
   --color-star: var(--star);
   --color-good: var(--good);
   --color-bad: var(--bad);
-  --font-serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --font-sans: var(--font-body), system-ui, "Segoe UI", sans-serif;
 }
 
 @layer base {
   body {
     background: var(--background);
     color: var(--foreground);
-    font-family: system-ui, "Segoe UI", sans-serif;
+    font-family: var(--font-sans);
     line-height: 1.6;
   }
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif);
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
     text-wrap: balance;
-    font-variant-numeric: lining-nums;
   }
   h1 {
-    font-size: 1.9rem;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    letter-spacing: -0.025em;
   }
   h2 {
-    font-size: 1.3rem;
+    font-size: 1.35rem;
   }
   h3 {
     font-size: 1.1rem;
   }
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 3px solid var(--accent);
     outline-offset: 2px;
   }
   summary {
@@ -86,7 +95,7 @@
   }
   progress {
     appearance: none;
-    height: 0.5rem;
+    height: 0.35rem;
     border: 0;
     border-radius: 0.25rem;
     overflow: hidden;
@@ -102,17 +111,22 @@
     background: var(--accent);
   }
   button:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
   }
   fieldset {
     min-width: 0;
   }
-  fieldset[disabled] {
-    opacity: 0.65;
-  }
   button:not(:disabled) {
     cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
   }
 }
 
@@ -121,43 +135,55 @@
     @apply rounded-lg border border-border bg-surface p-5;
   }
   .link {
-    @apply text-accent underline underline-offset-4 hover:no-underline;
+    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
   }
   .button,
-  .button-quiet {
-    @apply inline-flex min-h-10 items-center justify-center rounded-md border px-4 py-1.5 text-sm font-medium;
+  .button-quiet,
+  .button-hint {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg border px-4 py-1.5 font-medium;
   }
   .button {
     background: var(--accent);
     color: var(--on-accent);
     border-color: var(--accent);
   }
-  .button:hover {
-    filter: brightness(1.1);
+  .button:hover:not(:disabled) {
+    opacity: 0.88;
   }
   .button-quiet {
-    @apply border-border bg-surface;
-  }
-  .button-quiet:hover {
+    background: var(--background);
     border-color: var(--accent);
+  }
+  .button-quiet:hover:not(:disabled) {
+    background: var(--soft);
+  }
+  .button-hint {
+    background: var(--highlight);
+    color: var(--on-highlight);
+    border-color: var(--on-highlight);
+  }
+  .button-hint:hover:not(:disabled) {
+    filter: brightness(0.95);
   }
   .button-danger {
     color: var(--bad);
+    border-color: var(--bad);
   }
   .input {
-    @apply block min-h-10 w-full rounded-md border border-border bg-surface px-3 py-1.5;
+    @apply block min-h-11 w-full rounded-lg border bg-surface px-3 py-1.5;
+    border-color: var(--muted);
   }
   textarea.input {
     @apply font-mono text-sm;
   }
   .label {
-    @apply block text-sm font-medium;
+    @apply block text-sm font-semibold;
   }
   .tag {
     @apply inline-block whitespace-nowrap rounded border border-border px-2 py-0.5 text-xs text-muted;
   }
   .notice {
-    @apply rounded-md border px-4 py-2.5;
+    @apply rounded-lg border px-4 py-2.5;
   }
   .notice-good,
   .tag-good,
@@ -179,23 +205,217 @@
     border-color: var(--warn);
     color: var(--warn);
   }
+
+  /* The dark band at the top of every page. */
+  .band {
+    background: var(--band);
+    color: var(--on-band);
+  }
+  .band a:not(.button):hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .band .button-quiet {
+    background: transparent;
+    color: var(--on-band);
+    border-color: #6b6b66;
+  }
+  .band .button-quiet:hover {
+    background: #2a2a28;
+  }
+  .band .button {
+    background: var(--on-band);
+    color: var(--band);
+    border-color: var(--on-band);
+  }
+  .band :focus-visible {
+    outline-color: var(--highlight);
+  }
+
+  /* Answer options: a lettered tile and the option text. */
   .option {
-    @apply flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-border px-4 py-2.5 sm:flex-nowrap;
+    @apply flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border py-1.5 pr-3 pl-1.5 sm:flex-nowrap;
+    min-height: 3rem;
+  }
+  .letter {
+    @apply grid size-9 shrink-0 place-items-center rounded-md border border-border font-bold;
+    background: var(--soft);
+  }
+  /* Labels go under the text on phones, beside it on wider screens. */
+  .option-tags {
+    @apply flex basis-full gap-1.5 pl-12 sm:basis-auto sm:pl-0;
+  }
+  .option.multi .letter {
+    border-radius: 9999px;
   }
   .option:has(input:enabled) {
     cursor: pointer;
   }
-  .option:has(input:enabled):hover,
-  .option:has(input:enabled:checked) {
+  .option:has(input:enabled):hover {
     border-color: var(--accent);
   }
-  .option:has(input:enabled:checked) {
-    background: var(--accent-soft);
+  .option:has(input:checked) {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
   }
-  .option input {
-    accent-color: var(--accent);
+  .option:has(input:checked) .letter {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
   }
-  /* Filters fold away on small screens and are always open beside the list. */
+  .option:has(input:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .option.answer-good .letter {
+    background: var(--good);
+    border-color: var(--good);
+    color: var(--background);
+  }
+  .option.answer-bad .letter {
+    background: var(--bad);
+    border-color: var(--bad);
+    color: var(--background);
+  }
+  .option.answer-good,
+  .option.answer-bad {
+    color: var(--foreground);
+  }
+
+  /* One question on a paper. */
+  .question {
+    padding: 1.75rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 1rem;
+  }
+  .passage .question {
+    padding-left: 1.1rem;
+    border-left: 3px solid var(--border);
+  }
+  .passage .question:last-child {
+    border-bottom: 0;
+    padding-bottom: 0.5rem;
+  }
+  .qhead {
+    @apply flex flex-wrap items-baseline gap-x-3.5 gap-y-1 text-sm text-muted;
+  }
+  .qhead > .font-semibold {
+    color: var(--foreground);
+  }
+  .qnum {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--foreground);
+    letter-spacing: -0.01em;
+  }
+  .qtext {
+    font-size: 1.06rem;
+  }
+  .passage {
+    @apply rounded-lg border border-border px-5 py-4;
+    background: var(--soft);
+  }
+  .passage .question {
+    background: var(--background);
+    margin: 0.75rem -1.25rem 0;
+    padding-right: 1.25rem;
+  }
+  .passage-label {
+    @apply mb-2 text-sm font-semibold text-muted;
+  }
+  .hint {
+    @apply rounded-r-lg px-4 py-2.5;
+    background: var(--highlight);
+    color: var(--on-highlight);
+    box-shadow: inset 4px 0 0 var(--on-highlight);
+  }
+  .hint .katex,
+  .hint code {
+    color: var(--on-highlight);
+  }
+  .hint code {
+    background: #0000000f;
+  }
+  .hint-label {
+    @apply mb-0.5 text-xs font-bold;
+  }
+  .answer-box {
+    @apply rounded-lg border-2 px-4 py-3;
+    border-color: var(--good);
+    background: var(--good-soft);
+  }
+  .answer-box > .text-lg {
+    color: var(--good);
+  }
+  .solution-box {
+    @apply rounded-lg border border-border px-5 py-4;
+    background: var(--soft);
+  }
+  .gate {
+    @apply rounded-lg border-2 px-4 py-3;
+    border-color: var(--accent);
+  }
+  .busy {
+    opacity: 0.7;
+    transition: opacity 0.15s 0.1s;
+  }
+
+  /* A paper: list of papers beside the questions. */
+  .paper-layout {
+    @apply grid gap-x-10 gap-y-6 lg:grid-cols-[16rem_minmax(0,1fr)];
+  }
+  .paper-nav {
+    @apply lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto lg:border-r lg:border-border lg:pr-4;
+  }
+  .paper-nav > details {
+    @apply rounded-lg border border-border p-4 lg:border-0 lg:p-0;
+  }
+  .nav-group {
+    @apply text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+  .nav-paper {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 rounded-md px-2.5 py-2;
+  }
+  .nav-paper:hover {
+    background: var(--soft);
+  }
+  .nav-paper[aria-current="page"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .nav-paper[aria-current="page"] .meter {
+    background: #ffffff40;
+  }
+  .meter {
+    display: inline-block;
+    width: 8rem;
+    height: 0.3rem;
+    border-radius: 0.2rem;
+    overflow: hidden;
+    background: var(--border);
+  }
+  .nav-paper .meter {
+    width: auto;
+  }
+  .meter > i {
+    display: block;
+    height: 100%;
+    background: var(--good);
+  }
+  .paper-head {
+    @apply pb-5;
+    border-bottom: 2px solid var(--foreground);
+  }
+  .paper-meta {
+    @apply flex flex-wrap items-center gap-x-5 gap-y-1 text-muted;
+  }
+  .paper-meta b {
+    color: var(--foreground);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Filters and the paper list fold away on small screens and stay open beside the content. */
   @media (min-width: 64rem) {
     .filters::details-content {
       content-visibility: visible;
@@ -231,22 +451,37 @@
   font-weight: 650;
 }
 .prose code {
-  background: var(--accent-soft);
+  background: var(--soft);
   border-radius: 0.25rem;
   padding: 0.1rem 0.3rem;
   font-size: 0.9em;
 }
 .prose pre {
   overflow-x: auto;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
 }
 .prose table {
   border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 }
 .prose th,
 .prose td {
   border: 1px solid var(--border);
   padding: 0.35rem 0.75rem;
   text-align: left;
+}
+.prose th {
+  background: var(--soft);
+}
+.prose .katex {
+  font-size: 1.06em;
 }
 .prose .katex-display {
   overflow-x: auto;

@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Result } from "@/components/ActionForm";
 import { call, getUser, isLocal, SESSION_COOKIE, supabase, UserError } from "@/lib/db";
-import { parseNumber, safePath } from "@/lib/input";
+import { safePath } from "@/lib/input";
 import { localSetPassword, localSignIn, localSignOut, localSignUp } from "@/lib/local";
 
 const text = (data: FormData, name: string) => String(data.get(name) ?? "");
@@ -17,33 +17,6 @@ async function attempt(work: () => Promise<Result | void>): Promise<Result> {
     if (e instanceof UserError) return { error: e.message };
     throw e;
   }
-}
-
-export async function submitAnswer(_: Result, data: FormData) {
-  return attempt(async () => {
-    let answer: unknown = data.getAll("option").map(String);
-    if (text(data, "type") === "NAT") {
-      const value = parseNumber(text(data, "value"));
-      if (value === null) return { error: "Enter one number, for example 2.5, -3 or 12000 (no commas)" };
-      answer = { value };
-    }
-    await call("submit_answer", { p_question: text(data, "question"), p_answer: answer });
-    revalidatePath("/", "layout");
-  });
-}
-
-export async function showHint(_: Result, data: FormData) {
-  return attempt(async () => {
-    await call("show_hint", { p_question: text(data, "question") });
-    revalidatePath("/", "layout");
-  });
-}
-
-export async function requestReveal(_: Result, data: FormData) {
-  return attempt(async () => {
-    await call("request_reveal", { p_question: text(data, "question"), p_what: text(data, "what") });
-    revalidatePath("/", "layout");
-  });
 }
 
 export async function reportError(_: Result, data: FormData) {

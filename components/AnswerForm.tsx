@@ -1,30 +1,38 @@
 "use client";
 
-import { useState } from "react";
-import { submitAnswer } from "@/app/actions";
+import { useState, type ReactNode } from "react";
 import type { Answer } from "@/lib/types";
-import { ActionForm } from "./ActionForm";
+import { useCard } from "./QuestionCard";
 
 type Props = {
-  question: string;
   type: "MCQ" | "MSQ" | "NAT";
-  options: { label: string; content: React.ReactNode }[];
+  options: { label: string; content: ReactNode }[];
   last: { answer: Answer; correct: boolean } | null;
   /** Present only after the server revealed the answer. */
   verified: Answer | null;
+  /** Help buttons, shown beside the check button. */
+  help: ReactNode;
 };
 
-export function AnswerForm({ question, type, options, last, verified }: Props) {
+export function AnswerForm({ type, options, last, verified, help }: Props) {
+  const { run, pending } = useCard();
   const [editing, setEditing] = useState(!last);
   const chosen = last && Array.isArray(last.answer) ? last.answer : [];
   const correct = Array.isArray(verified) ? verified : [];
   const tone = last?.correct ? "good" : "bad";
 
   return (
-    <>
-      <ActionForm action={submitAnswer} label="Your answer" className="space-y-3">
-        <input type="hidden" name="question" value={question} />
-        <input type="hidden" name="type" value={type} />
+    <form
+      aria-label="Your answer"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        data.set("intent", "submit");
+        data.set("type", type);
+        run(data);
+      }}
+    >
+      <fieldset disabled={pending} className="space-y-3">
         {type === "NAT" ? (
           <label className="block">
             <span className="text-sm text-muted">Your answer (a number)</span>
@@ -41,12 +49,11 @@ export function AnswerForm({ question, type, options, last, verified }: Props) {
           </label>
         ) : (
           <div role={type === "MCQ" ? "radiogroup" : "group"} aria-label="Options" className="space-y-2">
-            <p className="text-sm text-muted">{type === "MCQ" ? "Choose one option." : "Choose every correct option."}</p>
             {options.map(({ label, content }) => {
               const picked = !editing && chosen.includes(label);
               const right = !editing && correct.includes(label);
               return (
-                <label key={label} className={`option ${right ? "answer-good" : picked ? `answer-${tone}` : ""}`}>
+                <label key={label} className={`option ${type === "MSQ" ? "multi" : ""} ${right ? "answer-good" : picked ? `answer-${tone}` : ""}`}>
                   <input
                     type={type === "MCQ" ? "radio" : "checkbox"}
                     name="option"
@@ -55,29 +62,42 @@ export function AnswerForm({ question, type, options, last, verified }: Props) {
                     disabled={!editing}
                     defaultChecked={picked}
                     key={String(editing)}
+                    className="sr-only"
                   />
-                  <span className="font-medium">{label}.</span>
+                  <span className="letter" aria-hidden>
+                    {label}
+                  </span>
+                  <span className="sr-only">Option {label}:</span>
                   <span className="min-w-0 flex-1">{content}</span>
-                  {right && <span className="tag tag-good">✓ Correct answer</span>}
-                  {picked && <span className={`tag tag-${tone}`}>Your choice</span>}
+                  {(right || picked) && (
+                    <span className="option-tags">
+                      {right && <span className="tag tag-good">✓ Correct</span>}
+                      {picked && <span className={`tag tag-${tone}`}>Your choice</span>}
+                    </span>
+                  )}
                 </label>
               );
             })}
+            <p className="text-sm text-muted">{type === "MCQ" ? "Select one option." : "Select every correct option."}</p>
           </div>
         )}
-        {editing && <button className="button">Submit answer</button>}
-      </ActionForm>
 
-      {!editing && last && (
-        <div className="mt-4 space-y-3">
+        {!editing && last && (
           <p role="status" className={`notice notice-${tone}`}>
             {last.correct ? "✓ Correct. Well done!" : "✗ Not correct yet. Think it through and try again."}
           </p>
-          <button type="button" className={last.correct ? "button-quiet" : "button"} onClick={() => setEditing(true)}>
-            Re-attempt
-          </button>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {editing ? (
+            <button className="button">Check my answer</button>
+          ) : (
+            <button type="button" className={last?.correct ? "button-quiet" : "button"} onClick={() => setEditing(true)}>
+              Try again
+            </button>
+          )}
+          {help}
         </div>
-      )}
-    </>
+      </fieldset>
+    </form>
   );
 }
