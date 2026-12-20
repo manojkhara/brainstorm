@@ -58,13 +58,13 @@ rebuilds them, so do not edit them by hand. To add a paper, add an entry to `scr
 
 ## Use Supabase instead
 
-Not done or tested yet. The owner runs these steps, because they need the database password.
+Done for `brainstorm-dev` on 2026-12-21. The owner runs these steps, because they sign in to Supabase.
 
 ```bash
 npx supabase login
 npx supabase link --project-ref adlrszdyswiihlnyhvfm
-npx supabase db push --dry-run    # read the list first
-npx supabase db push              # creates the tables
+npx supabase db push --dry-run --remote    # read the list first
+npx supabase db push --remote              # creates the tables
 ```
 
 1. In `.env.local`, remove the `BRAINSTORM_DATABASE` line and set the URL and publishable key.
@@ -73,6 +73,8 @@ npx supabase db push              # creates the tables
 3. Create your account on the website, then make it an instructor in the dashboard SQL editor:
    `insert into private.user_roles (user_id, role) select id, 'admin' from auth.users where email = 'YOUR EMAIL';`
 4. Import the files in `data/import/` from the Instructor page.
+5. Create a separate student test account, then check what students can reach. Run it in Windows
+   PowerShell, so the password stays hidden: `node scripts/check-student.mts`
 
 Never put a Supabase secret key in this project. The website does not need one.
 

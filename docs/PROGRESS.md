@@ -13,7 +13,22 @@
 | 2026-12-20 | A numerical question without a stated range needs the exact value. Text-answer questions are left out. |
 | 2026-12-20 | Star rules STR-5 to STR-8 are built as written in REQUIREMENTS.md and still need the owner's confirmation. |
 | 2026-12-20 | A corrected answer key regrades earlier attempts when the question is published again. Students can only gain from it. |
-| 2026-12-20 | The website runs on a private local database until the owner connects Supabase. |
+| 2026-12-20 | The website runs on a private local database until the owner connects Supabase. Connected on 2026-12-21. |
+
+## Supabase connected (2026-12-21)
+
+The seven migrations are applied to `brainstorm-dev`. The website runs on Supabase from this
+computer. The owner has an instructor account, imported the five papers (81 questions, 7 images)
+and published only DL 2026 T1 Quiz 1. The other papers stay drafts until their AI-written hints and
+solutions are reviewed.
+
+Tested on Supabase: as a visitor, only the course list is readable and the private schema is not
+exposed. As a signed-in student (`scripts/check-student.mts`, 11 checks passed): every instructor
+function refuses, only published content is visible, progress cannot be changed directly, and the
+60-second wait and the 1-star reveal work.
+
+Not tested on Supabase: password reset email, error reports, the student pages in a browser by
+someone other than the owner, several people at once. Not deployed.
 
 ## Phases 4 to 12: The website (2026-12-20)
 
@@ -89,7 +104,7 @@ timer, stars and dashboards.
 |---|---|---|
 | 1 to 3 | Foundation, database, extraction | Done |
 | 4 to 12 | Import, login, practice, grading, stars, progress, instructor pages, reports | Done on the local database |
-| 13 | Full testing and security review on Supabase | Not started |
+| 13 | Full testing and security review on Supabase | Main security checks done, see above |
 | 14 | Deployment | Not started |
 
 ## Open decisions
