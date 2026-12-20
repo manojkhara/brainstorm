@@ -2,30 +2,263 @@
 
 :root {
   color-scheme: light dark;
-  --background: #ffffff;
-  --foreground: #1c1f26;
-  --muted: #565d6b;
-  --border: #d9dde4;
+  --background: #f7f8fa;
+  --surface: #ffffff;
+  --foreground: #1b2130;
+  --muted: #566074;
+  --border: #d8dde6;
+  --accent: #2a4b9b;
+  --on-accent: #ffffff;
+  --accent-soft: #e9eef9;
+  --star: #a86400;
+  --good: #17693f;
+  --good-soft: #e6f4ec;
+  --bad: #ab2430;
+  --bad-soft: #fbeaeb;
+  --warn: #835200;
+  --warn-soft: #fcf2dd;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #12151b;
-    --foreground: #e8eaee;
-    --muted: #a3abb9;
-    --border: #303643;
+    --background: #11151d;
+    --surface: #191f2a;
+    --foreground: #e6e9f0;
+    --muted: #a2abbd;
+    --border: #313a4a;
+    --accent: #9db7f5;
+    --on-accent: #10182b;
+    --accent-soft: #222d47;
+    --star: #f0b54a;
+    --good: #7fd3a3;
+    --good-soft: #173427;
+    --bad: #f5a0a7;
+    --bad-soft: #3d1e24;
+    --warn: #ecc274;
+    --warn-soft: #382c15;
   }
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-star: var(--star);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, "Segoe UI", sans-serif;
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: system-ui, "Segoe UI", sans-serif;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+    font-variant-numeric: lining-nums;
+  }
+  h1 {
+    font-size: 1.9rem;
+  }
+  h2 {
+    font-size: 1.3rem;
+  }
+  h3 {
+    font-size: 1.1rem;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  summary {
+    cursor: pointer;
+  }
+  progress {
+    appearance: none;
+    height: 0.5rem;
+    border: 0;
+    border-radius: 0.25rem;
+    overflow: hidden;
+    background: var(--border);
+  }
+  progress::-webkit-progress-bar {
+    background: var(--border);
+  }
+  progress::-webkit-progress-value {
+    background: var(--accent);
+  }
+  progress::-moz-progress-bar {
+    background: var(--accent);
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  fieldset {
+    min-width: 0;
+  }
+  fieldset[disabled] {
+    opacity: 0.65;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-lg border border-border bg-surface p-5;
+  }
+  .link {
+    @apply text-accent underline underline-offset-4 hover:no-underline;
+  }
+  .button,
+  .button-quiet {
+    @apply inline-flex min-h-10 items-center justify-center rounded-md border px-4 py-1.5 text-sm font-medium;
+  }
+  .button {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+  .button:hover {
+    filter: brightness(1.1);
+  }
+  .button-quiet {
+    @apply border-border bg-surface;
+  }
+  .button-quiet:hover {
+    border-color: var(--accent);
+  }
+  .button-danger {
+    color: var(--bad);
+  }
+  .input {
+    @apply block min-h-10 w-full rounded-md border border-border bg-surface px-3 py-1.5;
+  }
+  textarea.input {
+    @apply font-mono text-sm;
+  }
+  .label {
+    @apply block text-sm font-medium;
+  }
+  .tag {
+    @apply inline-block whitespace-nowrap rounded border border-border px-2 py-0.5 text-xs text-muted;
+  }
+  .notice {
+    @apply rounded-md border px-4 py-2.5;
+  }
+  .notice-good,
+  .tag-good,
+  .answer-good {
+    background: var(--good-soft);
+    border-color: var(--good);
+    color: var(--good);
+  }
+  .notice-bad,
+  .tag-bad,
+  .answer-bad {
+    background: var(--bad-soft);
+    border-color: var(--bad);
+    color: var(--bad);
+  }
+  .notice-warn,
+  .tag-warn {
+    background: var(--warn-soft);
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+  .option {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-border px-4 py-2.5 sm:flex-nowrap;
+  }
+  .option:has(input:enabled) {
+    cursor: pointer;
+  }
+  .option:has(input:enabled):hover,
+  .option:has(input:enabled:checked) {
+    border-color: var(--accent);
+  }
+  .option:has(input:enabled:checked) {
+    background: var(--accent-soft);
+  }
+  .option input {
+    accent-color: var(--accent);
+  }
+  /* Filters fold away on small screens and are always open beside the list. */
+  @media (min-width: 64rem) {
+    .filters::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+    .filters > summary {
+      pointer-events: none;
+      list-style: none;
+    }
+  }
+  .rows > * + * {
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* Question text written in Markdown */
+.prose > * + *,
+.prose li + li {
+  margin-top: 0.75rem;
+}
+.prose li + li {
+  margin-top: 0.25rem;
+}
+.prose ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+}
+.prose ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+}
+.prose strong {
+  font-weight: 650;
+}
+.prose code {
+  background: var(--accent-soft);
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.9em;
+}
+.prose pre {
+  overflow-x: auto;
+}
+.prose table {
+  border-collapse: collapse;
+}
+.prose th,
+.prose td {
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.75rem;
+  text-align: left;
+}
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+/* Diagrams are drawn in black, so they keep a white page in dark mode. */
+.prose .diagram {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  max-width: min(100%, 36rem);
+  height: auto;
 }

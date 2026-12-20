@@ -7,6 +7,59 @@
 | 2026-12-20 | Build from scratch in `D:\POD\brain_lot_claude`. No code copied from `D:\POD\brain_lot\brain-lot`. |
 | 2026-12-20 | ESLint 9 and TypeScript 6.0 are used because the Next.js 16.5.3 lint plugins do not support ESLint 10 or TypeScript 7 yet. npm reports ESLint 9 as no longer supported, so upgrade when the plugins allow it. |
 | 2026-12-20 | Answers live in a private schema that no API role can read. Guests browse papers but cannot open questions (default, easy to change). |
+| 2026-12-20 | Supabase project `brainstorm-dev` in Tokyo (`ap-northeast-1`). The region is final. Host the web server in Tokyo too, and keep database calls per page few. |
+
+| 2026-12-20 | The owner asked for the finished website without a pause between phases. Open decisions were settled with the defaults below. |
+| 2026-12-20 | A numerical question without a stated range needs the exact value. Text-answer questions are left out. |
+| 2026-12-20 | Star rules STR-5 to STR-8 are built as written in REQUIREMENTS.md and still need the owner's confirmation. |
+| 2026-12-20 | A corrected answer key regrades earlier attempts when the question is published again. Students can only gain from it. |
+| 2026-12-20 | The website runs on a private local database until the owner connects Supabase. |
+
+## Phases 4 to 12: The website (2026-12-20)
+
+Implemented: login, courses, practice with filters, grading, hints, 60-second reveal wait, stars,
+progress, error reports, and instructor pages for review, editing, publishing, import, reports and
+courses. See the README to run it.
+
+Loaded locally: five papers, 81 questions, of which 79 are published. Two drafts wait because the
+source answer looks wrong. Two text-answer questions are left out.
+
+**Needs review by a person who knows the subject:** the hints, solutions, topics, difficulty levels
+and redrawn diagrams were written by an AI assistant, not taken from the papers.
+
+Tested locally: automated tests for the database rules, student and instructor functions, input
+checks and extraction. In Chrome: sign-up, login, filters, wrong and right answers, the full wait,
+stars, reveal, progress, error report, instructor editing, publishing and import. All questions
+were loaded once to look for broken formulas and images.
+
+Not tested: a real Supabase project (nothing has been applied to it), confirmation and password
+emails, two people acting at the same moment, many users, other browsers, real phones, screen
+readers. Not deployed.
+
+Other papers: 11 more were tried with the extractor. Several need more layout work, so none is loaded.
+
+## Before connecting to Supabase
+
+Confirmed by the owner on 2026-12-20, not independently checked: the exposed secret key is deleted,
+automatic table exposure is off, and the project has no tables. The app does not need a secret key.
+
+## Phase 3: Question extraction (2026-12-20)
+
+Implemented: readers for LaTeX `exam` papers and Jupyter notebooks, a source list
+(`scripts/sources.json`), draft JSON with images, and a report of counts and flags. Archives are only
+read. Anything doubtful is flagged, not guessed. Nothing is imported or published.
+
+Extracted: five papers (DL 2026 T1 Quiz 1, Quiz 2, End Term Sets 1 and 2; LLM 2026 T3 Quiz 1), 59
+questions with 83 answerable items.
+
+Locally tested: 19 Python tests with invented questions; source and extracted counts agree for all
+five papers; all 425 formulas render in KaTeX 0.19.1 (one-off check, KaTeX is not a dependency yet).
+
+Not tested: comparison with the printed papers, and appearance in a browser.
+
+Known limits: TikZ drawings need images; hints are absent from the sources; DL papers have no
+solutions or single week numbers; text answers do not fit MCQ, MSQ or NAT; older papers use other
+layouts that need more work before they are added.
 
 ## Phase 2: Database and security (2026-12-20)
 
@@ -32,25 +85,15 @@ timer, stars and dashboards.
 
 ## Roadmap
 
-| Phase | Objective |
-|---|---|
-| 2 | Database schema, Row Level Security, roles and secure reveal design |
-| 3 | Question extraction from LaTeX and notebooks |
-| 4 | Validation, import and instructor review |
-| 5 | Login and secure database integration |
-| 6 | Practice interface |
-| 7 | Grading, hints, answers and solutions |
-| 8 | Reveal timer and stars |
-| 9 | Week and topic practice |
-| 10 | Student progress |
-| 11 | Instructor dashboard |
-| 12 | Error reports and corrections |
-| 13 | Full testing and security review |
-| 14 | Deployment |
+| Phase | Objective | Status |
+|---|---|---|
+| 1 to 3 | Foundation, database, extraction | Done |
+| 4 to 12 | Import, login, practice, grading, stars, progress, instructor pages, reports | Done on the local database |
+| 13 | Full testing and security review on Supabase | Not started |
+| 14 | Deployment | Not started |
 
 ## Open decisions
 
-- Before Phase 5: the region of the new Supabase project. The owner reported Ireland, with automatic table
-  exposure off. Mumbai is recommended if most students are in India.
-- Before Phase 8: the star rules marked "to confirm" in REQUIREMENTS.md.
-- Before Phase 7: default tolerance for numerical questions without a stated range.
+- Confirm star rules STR-5 to STR-8.
+- Decide the correct answers of the two drafts in DL 2026 T1 End Term Set 1: questions 3(c) and 9(c).
+- Whether to support text answers.

@@ -11,6 +11,8 @@ project: add a new one.
 | `..0300_student_data.sql` | Profiles, attempts, progress (timer and stars), error reports |
 | `..0400_integrity.sql` | Rules enforced by triggers |
 | `..0500_access.sql` | Row Level Security and permissions |
+| `..0600_student_api.sql` | Functions for students: catalogue, questions, grading, hints, reveals, progress |
+| `..0700_instructor_api.sql` | Functions for instructors: review, editing, publishing, import, reports |
 
 ## Where answers live
 
@@ -25,7 +27,7 @@ project: add a new one.
 |---|---|---|---|
 | Published courses and papers | Read | Read | Read, drafts too |
 | Published questions | No | Read | Read, drafts too |
-| Answers, hints, solutions | No | No | No (functions in later phases) |
+| Answers, hints, solutions | No | Only through the functions, when allowed | Only through the instructor functions |
 | Attempts, progress, profile | No | Read own | Read own |
 | Display name | No | Change own | Change own |
 | Error reports | No | Create, read own | Read all, create |
@@ -46,21 +48,30 @@ Roles are rows in `private.user_roles`, added by the project owner. No row means
 - Changes are recorded in `private.content_history`, which cannot be edited. The reason is set in
   the same transaction: `select set_config('app.change_reason', 'why', true);`
 
-## Planned reveal design (Phases 7 and 8)
+## Functions
 
-The web app will hold no database secret key. Logged-in students will call a few database
-functions: submit an answer, show a hint, request a reveal. Each function will identify the student
-with `auth.uid()`, use the database clock, lock that student's `question_progress` row, and return
-only what is allowed at that moment. Grading, the 60-second wait and stars therefore happen where
+The website holds no database secret key. Every read and write is a call to a named database
+function (`lib/db.ts`). Each one identifies the person with `auth.uid()`. Submitting, showing a hint
+and requesting a reveal use the database clock, lock that student's `question_progress` row, and
+return only what is allowed at that moment. So grading, the 60-second wait and stars happen where
 students cannot alter them.
+
+Images are stored in `private.asset_files` and served by `/api/assets/`, which checks that the
+person may see a question using the image.
 
 Every new function is callable by everyone by default, so each migration must revoke that and grant
 only the intended role. A test fails if this is forgotten.
 
+## The local database
+
+With `BRAINSTORM_DATABASE=local`, the website uses PGlite in `data/local-db`, built from the same
+migrations by `npm run setup:local`. It has its own simple accounts in `local_auth`. It is for one
+computer only and refuses to run on Vercel. To back it up, stop the website and copy the folder.
+
 ## Tests
 
 `npm test` builds an empty in-memory PostgreSQL (PGlite) from the migrations and checks the rules
-above. `tests/db/supabase-stub.sql` imitates Supabase's roles and login tables, with deliberately
+above. `supabase/local-stub.sql` imitates Supabase's roles and login tables, with deliberately
 loose default permissions.
 
 Not covered: a real Supabase project, its REST and GraphQL APIs, real logins, and two people

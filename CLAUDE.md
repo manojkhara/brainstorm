@@ -25,4 +25,4 @@ Key rules that must never be broken:
 
 ## Checks
 
-`npm run typecheck`, `npm run lint`, `npm test`, `npm run build`
+`npm run typecheck`, `npm run lint`, `npm test`, `npm run test:python`, `npm run build`

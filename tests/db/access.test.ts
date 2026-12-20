@@ -15,7 +15,7 @@ const test = (name: string, fn: (s: Session) => Promise<void>) => it(name, () =>
 
 const PRIVATE = [
   "user_roles", "answer_keys", "hints", "solutions", "solution_assets",
-  "import_batches", "question_sources", "content_history",
+  "import_batches", "question_sources", "content_history", "asset_files",
 ].map((t) => `private.${t}`);
 const CATALOGUE = [
   "academic_terms", "course_weeks", "courses", "exam_types", "papers", "question_types", "topics",
@@ -60,11 +60,17 @@ describe("permissions", () => {
     ]);
   });
 
-  test("the only callable function is the role check, for logged-in users", async (s) => {
-    expect(await s.rows(`select g.rolname, proname from pg_proc p join pg_namespace n on n.oid = pronamespace
-      cross join (values ('anon'), ('authenticated'), ('service_role')) g(rolname)
-      where nspname in ('public', 'private') and has_function_privilege(g.rolname, p.oid, 'execute')`))
-      .toEqual([{ rolname: "authenticated", proname: "is_instructor" }]);
+  test("only the intended functions are callable", async (s) => {
+    const callable = async (role: Role) => (await s.rows<{ f: string }>(`select proname f from pg_proc p
+      join pg_namespace n on n.oid = pronamespace where nspname in ('public', 'private')
+      and has_function_privilege($1, p.oid, 'execute')`, [role])).map((r) => r.f).sort();
+    expect(await callable("anon")).toEqual(["get_catalog"]);
+    expect(await callable("service_role")).toEqual([]);
+    // Every admin function checks the role itself: see api.test.ts.
+    expect((await callable("authenticated")).filter((f) => !f.startsWith("admin_"))).toEqual([
+      "get_asset", "get_catalog", "get_me", "get_progress", "get_question", "is_instructor", "list_questions",
+      "report_error", "request_reveal", "set_name", "show_hint", "submit_answer",
+    ]);
   });
 
   // Fails when a column is added, so that each new one is checked for leaks.

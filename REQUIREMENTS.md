@@ -54,10 +54,10 @@ Items marked **(to confirm)** are proposed interpretations that the owner has no
 | STR-2 | 2 stars: correct after viewing a hint only. |
 | STR-3 | 1 star: answer or solution revealed before solving. |
 | STR-4 | 0 stars: not solved and nothing revealed. |
-| STR-5 | **(to confirm)** Whether the 1 star is given at the reveal, or only after a later correct answer. |
-| STR-6 | **(to confirm)** Stars never decrease after they are earned. |
-| STR-7 | **(to confirm)** Wrong attempts alone do not prevent 3 stars. |
-| STR-8 | **(to confirm)** A hint shown by the timer counts as a viewed hint. |
+| STR-5 | **(to confirm, built this way)** The 1 star is given at the reveal. |
+| STR-6 | **(to confirm, built this way)** Stars never decrease after they are earned. |
+| STR-7 | **(to confirm, built this way)** Wrong attempts alone do not prevent 3 stars. |
+| STR-8 | **(to confirm, built this way)** A hint shown by the timer counts as a viewed hint. |
 | STR-9 | Repeated submissions earn nothing extra. Attempt history is stored separately from stars. |
 
 ## Instructors and corrections (INS)

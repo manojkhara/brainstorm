@@ -6,7 +6,7 @@ const MIGRATIONS = "supabase/migrations/";
 /** Builds an empty in-memory database from the migration files alone. */
 export async function createDatabase() {
   const db = await PGlite.create();
-  await db.exec(readFileSync("tests/db/supabase-stub.sql", "utf8"));
+  await db.exec(readFileSync("supabase/local-stub.sql", "utf8"));
   await db.exec("set role migrator");
   for (const file of readdirSync(MIGRATIONS).sort()) {
     await db.transaction((tx) => tx.exec(readFileSync(MIGRATIONS + file, "utf8")));

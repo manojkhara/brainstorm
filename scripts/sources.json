@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {
+      "archive": "Deep_Learning_cs3004/Overleaf Projects (12 items).zip",
+      "inner": "DLT12026.zip",
+      "course": "DL",
+      "year": 2026,
+      "term": "T1",
+      "papers": [
+        { "file": "Quiz 1.tex", "exam_type": "Quiz 1" },
+        { "file": "Quiz 2.tex", "exam_type": "Quiz 2" },
+        { "file": "End term_Set1.tex", "exam_type": "End Term", "set": 1 },
+        { "file": "End term_Set2.tex", "exam_type": "End Term", "set": 2 }
+      ]
+    },
+    {
+      "archive": "Large_Language_Models/LLM_26T3-20261220T142251Z-1-001.zip",
+      "course": "LLM",
+      "year": 2026,
+      "term": "T3",
+      "papers": [{ "file": "LLM_26T3/LLM_26_T3_quiz1.ipynb", "exam_type": "Quiz 1" }]
+    }
+  ]
+}
