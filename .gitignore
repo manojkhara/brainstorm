@@ -1,0 +1,51 @@
+# Private examination material (questions, answers, solutions)
+/Deep_Learning_cs3004/
+/Deep_Learning_Practice_da5013/
+/Large_Language_Models/
+/data/
+/prompt.txt
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.tex
+*.ipynb
+*.pdf
+*.csv
+*.xlsx
+*.dump
+*.backup
+*.bak
+*question_bank*
+*answer_key*
+
+# Secrets and local settings
+.env*
+!/.env.example
+*.pem
+*.key
+credentials*.json
+.claude/settings.local.json
+.vscode/
+.idea/
+
+# Generated
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+.vercel/
+supabase/.temp/
+supabase/.branches/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
