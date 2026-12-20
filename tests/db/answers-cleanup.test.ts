@@ -39,4 +39,4 @@ test("answer views made before migration 0900 move out of Practice", async () =>
   expect(row(NAT)).toMatchObject({ stars: 0, answer: false, viewed: true });
   expect(row(NAT, BOB)).toMatchObject({ stars: 1, answer: true, viewed: false });
   await db.close();
-});
+}, 120_000); // Builds its own database, which is slow while other tests run.

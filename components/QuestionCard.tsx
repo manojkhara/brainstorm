@@ -5,7 +5,8 @@ import { unstable_isUnrecognizedActionError } from "next/navigation";
 import { questionAction } from "@/app/question-actions";
 import type { Mode } from "./QuestionBody";
 
-type Card = { run: (data: FormData) => void; pending: boolean };
+/** doing: which request is on its way ("submit", "hint", "reveal:answer" ...), to label its button. */
+type Card = { run: (data: FormData) => void; pending: boolean; doing: string | null };
 const CardContext = createContext<Card | null>(null);
 
 export function useCard(): Card {
@@ -31,8 +32,10 @@ export function PaperProvider({ initial, children }: { initial: Progress; childr
 export function QuestionCard({ question, mode, children }: { question: string; mode: Mode; children: ReactNode }) {
   const [node, setNode] = useState<ReactNode>(null);
   const [pending, start] = useTransition();
+  const [doing, setDoing] = useState<string | null>(null);
   const paper = usePaper();
   const run = (data: FormData) => {
+    setDoing([data.get("intent"), data.get("what")].filter(Boolean).join(":"));
     data.set("question", question);
     data.set("mode", mode);
     start(async () => {
@@ -57,7 +60,7 @@ export function QuestionCard({ question, mode, children }: { question: string; m
     });
   };
   return (
-    <CardContext value={{ run, pending }}>
+    <CardContext value={{ run, pending, doing: pending ? doing : null }}>
       <div aria-busy={pending} className={pending ? "busy" : undefined}>
         {node ?? children}
       </div>
@@ -69,11 +72,12 @@ export function QuestionCard({ question, mode, children }: { question: string; m
 export function Act({ intent, what, className, disabled, children }: {
   intent: "hint" | "reveal"; what?: "answer" | "solution"; className: string; disabled?: boolean; children: ReactNode;
 }) {
-  const { run, pending } = useCard();
+  const { run, pending, doing } = useCard();
+  const busy = doing === [intent, what].filter(Boolean).join(":");
   return (
     <button
       type="button"
-      className={className}
+      className={`${className} ${busy ? "is-busy" : ""}`}
       disabled={pending || disabled}
       onClick={() => {
         const data = new FormData();
@@ -82,7 +86,7 @@ export function Act({ intent, what, className, disabled, children }: {
         run(data);
       }}
     >
-      {children}
+      {busy ? (intent === "hint" ? "Opening the hint…" : "Opening…") : children}
     </button>
   );
 }

@@ -15,7 +15,7 @@ type Props = {
 };
 
 export function AnswerForm({ type, options, last, verified, help }: Props) {
-  const { run, pending } = useCard();
+  const { run, pending, doing } = useCard();
   const [editing, setEditing] = useState(!last);
   const chosen = last && Array.isArray(last.answer) ? last.answer : [];
   const correct = Array.isArray(verified) ? verified : [];
@@ -89,7 +89,9 @@ export function AnswerForm({ type, options, last, verified, help }: Props) {
         )}
         <div className="flex flex-wrap gap-2">
           {editing ? (
-            <button className="button">Check my answer</button>
+            <button className={`button ${doing === "submit" ? "is-busy" : ""}`}>
+              {doing === "submit" ? "Checking…" : "Check my answer"}
+            </button>
           ) : (
             <button type="button" className={last?.correct ? "button-quiet" : "button"} onClick={() => setEditing(true)}>
               Try again

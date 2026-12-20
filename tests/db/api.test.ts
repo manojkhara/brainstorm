@@ -419,3 +419,22 @@ describe("answer mode", () => {
   });
 
 });
+
+describe("one call per click", () => {
+  const act = async (s: Session, intent: string, extra: unknown[] = [null, null], q = MCQ) =>
+    (await s.rows<{ v: View & { hints?: string[] } }>("select question_act($1, $2, $3, $4) v", [q, intent, ...extra]))[0]!.v;
+
+  test("does the action and returns the question as it may now be seen", async (s) => {
+    await student(s);
+    expect((await act(s, "refresh")).hints).toBeUndefined();
+    expect((await act(s, "hint")).hints).toBeDefined();
+    const waiting = await act(s, "reveal", ["answer", null]);
+    expect(waiting.answer).toBeUndefined();
+    expect(waiting.wait_ms).toBeGreaterThan(0);
+    const solved = await act(s, "submit", [null, JSON.stringify(["B"])]);
+    expect(solved.solved).toBe(true);
+    expect(solved.stars).toBe(2);
+    expect(await s.error("select question_act($1, 'grade_me')", [MCQ])).toMatch(/Unknown request/);
+    expect(await s.error("select question_act($1, 'reveal', 'answer')", [DRAFT])).toMatch(/not found/);
+  });
+});

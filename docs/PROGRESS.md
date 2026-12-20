@@ -13,6 +13,7 @@
 | 2026-12-20 | A numerical question without a stated range needs the exact value. Text-answer questions are left out. |
 | 2026-12-20 | Star rules STR-5 to STR-8 are built as written in REQUIREMENTS.md and still need the owner's confirmation. |
 | 2026-12-20 | A corrected answer key regrades earlier attempts when the question is published again. Students can only gain from it. |
+| 2026-12-21 | "Buttons refresh the page": measured in the owner's browser on Supabase, the page did not reload; each click waited about 1 s for two Supabase calls in a row, while the question faded. Now one call (`question_act`), the clicked button says "Opening…" at once, and the question no longer fades. |
 | 2026-12-21 | Practice stays complete after answer mode (owner's request): viewing answers is recorded in `answers_viewed_at`, Practice still hides the answer and offers hints, the wait, reveals and grading. A viewed question earns at most 1 star, and only when solved. Migration 0900 moves answer views made under 0800 out of Practice. |
 | 2026-12-21 | Answer mode: an instructor releases a published paper's answers. A student who opens them sees every answer key (corrected key green, wrong original red), no hints or solutions, and each question counts as "answer opened": at most 1 star, earned stars stay. Chosen by the owner. |
 | 2026-12-20 | The website runs on a private local database until the owner connects Supabase. Connected on 2026-12-21. |

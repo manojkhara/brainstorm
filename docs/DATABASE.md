@@ -14,6 +14,7 @@ project: add a new one.
 | `..0600_student_api.sql` | Functions for students: catalogue, questions, grading, hints, reveals, progress |
 | `..0700_instructor_api.sql` | Functions for instructors: review, editing, publishing, import, reports |
 | `..0800_answer_mode.sql` | Answer mode: instructors release a paper's answers; opening them limits each question to 1 star |
+| `..1000_question_act.sql` | `question_act`: one call per click (the action plus the question as it may now be seen) |
 | `..0900_practice_after_answers.sql` | Viewing answers is recorded separately (`answers_viewed_at`), so Practice keeps hints, the wait and reveals |
 
 ## Where answers live
