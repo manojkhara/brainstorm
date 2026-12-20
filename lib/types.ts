@@ -7,7 +7,7 @@ export type Catalog = {
   id: string; code: string; slug: string; name: string; description: string | null; questions: number;
   papers: {
     id: string; title: string; set: number; year: number; term: string; term_name: string;
-    exam: string; exam_name: string; questions: number; marks: number;
+    exam: string; exam_name: string; questions: number; marks: number; answers_released: boolean;
   }[];
   weeks: { number: number; title: string | null; questions: number }[];
   topics: { id: string; name: string; questions: number }[];

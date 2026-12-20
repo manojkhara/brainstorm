@@ -13,7 +13,17 @@
 | 2026-12-20 | A numerical question without a stated range needs the exact value. Text-answer questions are left out. |
 | 2026-12-20 | Star rules STR-5 to STR-8 are built as written in REQUIREMENTS.md and still need the owner's confirmation. |
 | 2026-12-20 | A corrected answer key regrades earlier attempts when the question is published again. Students can only gain from it. |
+| 2026-12-21 | Answer mode: an instructor releases a published paper's answers. A student who opens them sees every answer key (corrected key green, wrong original red), no hints or solutions, and each question counts as "answer opened": at most 1 star, earned stars stay. Chosen by the owner. |
 | 2026-12-20 | The website runs on a private local database until the owner connects Supabase. Connected on 2026-12-21. |
+
+## Answer mode (2026-12-21)
+
+Implemented: migration `0800_answer_mode.sql`, a release switch on the instructor's Papers page, a
+Practice / Answers switch on released papers, and an answers page that asks before opening.
+
+Tested locally: database tests for release, refusal to students and visitors, opening, the star
+limit and another student's progress; a drawing test for green and red keys; the whole flow in a
+browser on the local database. Not applied to Supabase yet.
 
 ## Whole-paper page and new look (2026-12-21)
 

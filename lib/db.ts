@@ -12,7 +12,9 @@ export const isLocal = () => process.env.BRAINSTORM_DATABASE === "local";
 /** A problem the person can fix. Its message is safe to show. */
 export class UserError extends Error {}
 
-export const supabase = cache(async () => {
+/** saveSession: false never writes cookies. proxy.ts already refreshed the login for this request,
+ *  and a cookie written during an action would make Next.js draw the whole page again. */
+export const supabase = cache(async (saveSession = true) => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) throw new Error("Supabase is not configured. See README.md");
@@ -21,6 +23,7 @@ export const supabase = cache(async () => {
     cookies: {
       getAll: () => jar.getAll(),
       setAll: (items) => {
+        if (!saveSession) return;
         try {
           for (const { name, value, options } of items) jar.set(name, value, options);
         } catch {
@@ -38,7 +41,7 @@ export const getUser = cache(async (): Promise<{ id: string; email: string } | n
   return data ? { id: data.claims.sub, email: String(data.claims.email ?? "") } : null;
 });
 
-export async function call<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+export async function call<T>(name: string, args: Record<string, unknown> = {}, saveSession = true): Promise<T> {
   let code: string | undefined;
   let message = "";
   if (isLocal()) {
@@ -50,7 +53,7 @@ export async function call<T>(name: string, args: Record<string, unknown> = {}):
       message = (e as Error).message;
     }
   } else {
-    const { data, error } = await (await supabase()).rpc(name, args);
+    const { data, error } = await (await supabase(saveSession)).rpc(name, args);
     if (!error) return data as T;
     ({ code, message } = error);
   }

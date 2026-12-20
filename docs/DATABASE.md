@@ -13,6 +13,7 @@ project: add a new one.
 | `..0500_access.sql` | Row Level Security and permissions |
 | `..0600_student_api.sql` | Functions for students: catalogue, questions, grading, hints, reveals, progress |
 | `..0700_instructor_api.sql` | Functions for instructors: review, editing, publishing, import, reports |
+| `..0800_answer_mode.sql` | Answer mode: instructors release a paper's answers; opening them limits each question to 1 star |
 
 ## Where answers live
 

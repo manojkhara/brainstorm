@@ -190,7 +190,7 @@ describe("access", () => {
     const calls: Record<string, string> = {
       admin_add_asset: "'a', 'b', 'c'", admin_bulk: "'[]', '{}', ''", admin_create_paper: `'${zero}', '${zero}', '${zero}', 1`,
       admin_create_question: `'${PAPER}', '9', 'NAT'`, admin_delete: `'question', '${DRAFT}'`, admin_import: "'{}', true",
-      admin_overview: "", admin_question: `'${MCQ}'`, admin_questions: "'{}'", admin_reports: "",
+      admin_overview: "", admin_question: `'${MCQ}'`, admin_questions: "'{}'", admin_release_answers: `'${PAPER}', true`, admin_reports: "",
       admin_save_catalog: "'course', '{}'", admin_save_question: `'${MCQ}', '{}', ''`,
       admin_set_paper: `'${PAPER}', '', 'draft'`, admin_update_report: `'${zero}', 'open', ''`,
     };
@@ -360,5 +360,50 @@ describe("import", () => {
     await s.rows("select admin_delete('paper', $1)", [first.paper]);
     expect(await run(s, paper(), false)).toMatchObject({ dry_run: false });
     expect(await s.error("select admin_delete('paper', $1)", [PAPER])).toMatch(/Only draft papers/);
+  });
+});
+
+describe("answer mode", () => {
+  const release = async (s: Session, on = true) => {
+    await teacher(s);
+    await s.rows("select admin_release_answers($1, $2)", [PAPER, on]);
+  };
+  const open = (s: Session) => s.rows("select open_paper_answers($1)", [PAPER]);
+
+  test("answers stay closed until an instructor releases the paper", async (s) => {
+    await student(s);
+    expect(await s.error("select open_paper_answers($1)", [PAPER])).toMatch(/not available/);
+    expect(await s.error("select admin_release_answers($1, true)", [PAPER])).toMatch(/Only instructors/);
+    await s.as("anon");
+    expect(await s.error("select open_paper_answers($1)", [PAPER])).toMatch(/permission denied/);
+    await release(s);
+    const [catalog] = await s.rows<{ v: { papers: { answers_released: boolean }[] }[] }>("select get_catalog() v");
+    expect(catalog!.v[0]!.papers[0]!.answers_released).toBe(true);
+    await release(s, false);
+    await student(s);
+    expect(await s.error("select open_paper_answers($1)", [PAPER])).toMatch(/not available/);
+  });
+
+  test("opening shows every answer, no hints or solutions, and leaves at most one star", async (s) => {
+    await student(s);
+    expect(await submit(s, ["B"])).toBe(true);
+    await release(s);
+    await student(s);
+    await open(s);
+    const mcq = await view(s);
+    expect(mcq.stars).toBe(3);
+    expect(mcq.answer).toBeTruthy();
+    expect(mcq.hints).toBeUndefined();
+    expect(mcq.solution).toBeUndefined();
+    const nat = await view(s, NAT);
+    expect(nat.answer?.verified).toBeTruthy();
+    expect(nat.stars).toBe(1);
+    expect(await submit(s, { value: 2.5 }, NAT)).toBe(true);
+    expect((await view(s, NAT)).stars).toBe(1);
+    expect(await s.rows("select 1 from question_progress where question_id = $1", [DRAFT])).toHaveLength(0);
+    await student(s, BOB);
+    const other = await view(s, NAT);
+    expect(other.answer).toBeUndefined();
+    expect(other.stars).toBe(0);
   });
 });

@@ -26,21 +26,21 @@ export async function questionAction(data: FormData): Promise<CardResult> {
           if (value === null) throw new UserError("Enter one number, for example 2.5, -3 or 12000 (no commas)");
           answer = { value };
         }
-        await call("submit_answer", { p_question: id, p_answer: answer });
+        await call("submit_answer", { p_question: id, p_answer: answer }, false);
         break;
       }
       case "hint":
-        await call("show_hint", { p_question: id });
+        await call("show_hint", { p_question: id }, false);
         break;
       case "reveal":
-        await call("request_reveal", { p_question: id, p_what: text(data, "what") });
+        await call("request_reveal", { p_question: id, p_what: text(data, "what") }, false);
         break;
     }
   } catch (e) {
     if (!(e instanceof UserError)) throw e;
     error = e.message;
   }
-  const q = await call<QuestionView | null>("get_question", { p_question: id });
+  const q = await call<QuestionView | null>("get_question", { p_question: id }, false);
   if (!q)
     return {
       node: <p className="notice notice-warn">This question was withdrawn for correction. Reload the page.</p>,

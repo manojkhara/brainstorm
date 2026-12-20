@@ -100,6 +100,15 @@ export async function savePaper(_: Result, data: FormData) {
   });
 }
 
+export async function releaseAnswers(_: Result, data: FormData) {
+  return attempt(async () => {
+    const released = text(data, "released") === "1";
+    await call("admin_release_answers", { p_paper: text(data, "id"), p_released: released });
+    refresh();
+    return { ok: released ? "Answers released." : "Answers hidden again." };
+  });
+}
+
 export async function createPaper(_: Result, data: FormData) {
   return attempt(async () => {
     await call("admin_create_paper", {

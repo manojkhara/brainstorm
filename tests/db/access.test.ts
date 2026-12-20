@@ -69,6 +69,7 @@ describe("permissions", () => {
     // Every admin function checks the role itself: see api.test.ts.
     expect((await callable("authenticated")).filter((f) => !f.startsWith("admin_"))).toEqual([
       "get_asset", "get_catalog", "get_me", "get_progress", "get_question", "is_instructor", "list_questions",
+      "open_paper_answers",
       "report_error", "request_reveal", "set_name", "show_hint", "submit_answer",
     ]);
   });

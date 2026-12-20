@@ -3,15 +3,16 @@ import Link from "next/link";
 import { ActionForm } from "@/components/ActionForm";
 import { StatusSelect } from "@/components/StatusSelect";
 import { call } from "@/lib/db";
-import type { Overview, Status } from "@/lib/types";
-import { createPaper, createQuestion, deleteItem, importPaper, savePaper } from "./actions";
+import type { Catalog, Overview, Status } from "@/lib/types";
+import { createPaper, createQuestion, deleteItem, importPaper, releaseAnswers, savePaper } from "./actions";
 
 export const metadata: Metadata = { title: "Papers" };
 
 const ORDER: Status[] = ["draft", "under_review", "verified", "published", "archived"];
 
 export default async function Papers() {
-  const o = await call<Overview>("admin_overview");
+  const [o, catalog] = await Promise.all([call<Overview>("admin_overview"), call<Catalog>("get_catalog")]);
+  const released = new Set(catalog.flatMap((c) => c.papers.filter((p) => p.answers_released).map((p) => p.id)));
   const pick = (name: string, label: string, options: [string, string][]) => (
     <label className="label">
       {label}
@@ -50,6 +51,21 @@ export default async function Papers() {
               ))}
               {p.flagged > 0 && <span className="tag tag-warn">{p.flagged} flagged</span>}
             </div>
+            {p.status === "published" && (
+              <ActionForm action={releaseAnswers} className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+                <input type="hidden" name="id" value={p.id} />
+                <input type="hidden" name="released" value={released.has(p.id) ? "" : "1"} />
+                <span className={`tag ${released.has(p.id) ? "tag-good" : ""}`}>
+                  {released.has(p.id) ? "Answers released" : "Answers not released"}
+                </span>
+                <span className="text-muted">
+                  {released.has(p.id)
+                    ? "Students can view every answer key. Viewing limits a question to 1 star."
+                    : "Students see answers only in Practice, after solving or waiting."}
+                </span>
+                <button className="button-quiet">{released.has(p.id) ? "Hide the answers" : "Release the answers"}</button>
+              </ActionForm>
+            )}
             {p.status === "published" && !p.course_published && (
               <p className="mt-2 text-sm text-muted">Students cannot see this yet, because the course is not published.</p>
             )}

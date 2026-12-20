@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { unstable_isUnrecognizedActionError } from "next/navigation";
 import { questionAction } from "@/app/question-actions";
 import type { Mode } from "./QuestionBody";
 
@@ -35,9 +36,24 @@ export function QuestionCard({ question, mode, children }: { question: string; m
     data.set("question", question);
     data.set("mode", mode);
     start(async () => {
-      const result = await questionAction(data);
-      setNode(result.node);
-      paper?.update(question, result.stars, result.solved);
+      try {
+        const result = await questionAction(data);
+        setNode(result.node);
+        paper?.update(question, result.stars, result.solved);
+      } catch (e) {
+        // The website was updated after this page opened, or the connection failed.
+        setNode(
+          <p className="notice notice-warn" role="alert">
+            {unstable_isUnrecognizedActionError(e)
+              ? "The website was updated after you opened this page."
+              : "That did not reach the server."}{" "}
+            <button type="button" className="link" onClick={() => location.reload()}>
+              Reload the page
+            </button>{" "}
+            and try again. Your saved progress is safe.
+          </p>,
+        );
+      }
     });
   };
   return (

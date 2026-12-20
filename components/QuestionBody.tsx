@@ -1,25 +1,17 @@
 // One question with its answer form and help. Drawn on the server, first by the page and then
 // after every action, so hints, answers and solutions appear only once the database sends them.
-import { reportError } from "@/app/actions";
 import { formatAnswer } from "@/lib/input";
 import type { QuestionView } from "@/lib/types";
-import { ActionForm } from "./ActionForm";
 import { AnswerForm } from "./AnswerForm";
 import { Markdown } from "./Markdown";
 import { Act, Countdown } from "./QuestionCard";
+import { ReportForm } from "./ReportForm";
 import { Stars } from "./Stars";
 
 /** "paper": one of many questions, group text shown once above them. "single": a page of its own. */
 export type Mode = "paper" | "single";
 
-const TYPES = { MCQ: "Single correct (MCQ)", MSQ: "Multiple correct (MSQ)", NAT: "Numerical answer (NAT)" };
-const CATEGORIES = [
-  ["question", "Incorrect question"], ["answer", "Incorrect answer"], ["solution", "Incorrect solution"],
-  ["hint", "Incorrect hint"], ["missing_information", "Missing information"],
-  ["math_rendering", "Formula is displayed wrongly"], ["diagram", "Missing or wrong diagram"],
-  ["ambiguous_options", "Ambiguous options"], ["other", "Something else"],
-];
-
+export const TYPES = { MCQ: "Single correct (MCQ)", MSQ: "Multiple correct (MSQ)", NAT: "Numerical answer (NAT)" };
 export function QuestionBody({ q, mode, error }: { q: QuestionView; mode: Mode; error?: string }) {
   const opened = !!(q.answer || q.solution);
   const earned = q.solved || opened;
@@ -180,27 +172,7 @@ export function QuestionBody({ q, mode, error }: { q: QuestionView; mode: Mode; 
         </div>
       )}
 
-      <details className="mt-4">
-        <summary className="text-sm text-muted">Report a problem with this question</summary>
-        <ActionForm action={reportError} className="mt-3 max-w-xl space-y-3">
-          <input type="hidden" name="question" value={q.id} />
-          <label className="label">
-            What is wrong?
-            <select name="category" className="input mt-1 font-normal">
-              {CATEGORIES.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="label">
-            Describe the problem
-            <textarea name="description" required maxLength={2000} rows={3} className="input mt-1 font-normal" />
-          </label>
-          <button className="button">Send report</button>
-        </ActionForm>
-      </details>
+      <ReportForm question={q.id} />
     </>
   );
 }

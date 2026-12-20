@@ -28,6 +28,16 @@ export async function reportError(_: Result, data: FormData) {
   });
 }
 
+/** Answer mode: opens every answer of a released paper. Unsolved questions then earn at most 1 star. */
+export async function openAnswers(_: Result, data: FormData) {
+  const paper = text(data, "paper");
+  const result = await attempt(async () => {
+    await call("open_paper_answers", { p_paper: paper });
+  });
+  if (result) return result;
+  redirect(`/papers/${paper}/answers`);
+}
+
 export async function saveName(_: Result, data: FormData) {
   return attempt(async () => {
     await call("set_name", { p_name: text(data, "name") });
